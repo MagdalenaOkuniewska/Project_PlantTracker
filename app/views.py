@@ -115,13 +115,29 @@ class AddBulkView(MethodView):
 
 
 class SinglePlantView(MethodView):
-    def get(self, plant_id): #szczegóły rośliny
-            pass
+    decorators = [login_required]
+
+    def get(self, plant_id): #plant details
+            plant = Plant.query.get_or_404(plant_id)
+
+            if plant.user_id != current_user.id:
+                flash('Access denied', 'error')
+                return redirect(url_for('main.my_plants'))
+            
+            return render_template('plants/plant_detail.html', plant=plant)
+
 
     def put(self, plant_id):    # edycja (zmiana conditions, zaznaczenie "kupiona")
         #"kupiona": PUT: zmień already_owned z False → True
         #Automatycznie przenieś z wishlisty do "my plants"
-        pass
+        plant = Plant.query.get_or_404(plant_id)
+
+        if plant.user_id != current_user.id:
+            return jsonify({'error': 'Access denied'}), 403
+
+        data = request.get_json()
+
+        
 
     def delete(self, plant_id):
         pass
