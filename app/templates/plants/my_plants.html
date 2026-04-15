@@ -17,31 +17,33 @@
 <!-- Plant list -->
 {% if plants %}
     {% for plant in plants %}
-    <div class="card">
+    <div class="card" style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="flex: 1;">
+            <h3>{{ plant.common_name }}</h3>
+            <span class="latin">{{ plant.latin_name }}</span>
+            <div>
+                <strong style="font-size: 0.85em; color: #5a7247;">Light conditions:</strong>
+                {% for c in plant.conditions.split(',') %}
+                    <span class="conditions">{{ c.strip() }} light</span>
+                {% endfor %}
+            </div>
+            <div style="margin-top: 6px;">
+                <strong style="font-size: 0.85em; color: #5a7247;">Last watered:</strong>
+                {% if plant.waterings %}
+                    <span style="font-size: 0.85em;">{{ plant.waterings[0].date.strftime('%d/%m/%Y') }}</span>
+                {% else %}
+                    <span style="font-size: 0.85em; color: #8a8a8a;">never</span>
+                {% endif %}
+            </div>
+            <div class="actions">
+                <a href="{{ url_for('main.single_plant', plant_id=plant.id) }}" class="btn btn-secondary btn-small">Details</a>
+            </div>
+        </div>
         {% if plant.image_path %}
-            <img src="{{ url_for('static', filename='uploads/' + plant.image_path) }}"
-                 alt="{{ plant.common_name }}"
-                 style="width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 12px;">
+        <img src="{{ url_for('static', filename='uploads/' + plant.image_path) }}"
+             alt="{{ plant.common_name }}"
+             style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px; flex-shrink: 0;">
         {% endif %}
-        <h3>{{ plant.common_name }}</h3>
-        <span class="latin">{{ plant.latin_name }}</span>
-        <div>
-            <strong style="font-size: 0.85em; color: #5a7247;">Light conditions:</strong>
-            {% for c in plant.conditions.split(',') %}
-                <span class="conditions">{{ c.strip() }} light</span>
-            {% endfor %}
-        </div>
-        <div style="margin-top: 6px;">
-            <strong style="font-size: 0.85em; color: #5a7247;">Last watered:</strong>
-            {% if plant.waterings %}
-                <span style="font-size: 0.85em;">{{ plant.waterings[0].date.strftime('%d/%m/%Y') }}</span>
-            {% else %}
-                <span style="font-size: 0.85em; color: #8a8a8a;">never</span>
-            {% endif %}
-        </div>
-        <div class="actions">
-            <a href="{{ url_for('main.single_plant', plant_id=plant.id) }}" class="btn btn-secondary btn-small">Details</a>
-        </div>
     </div>
     {% endfor %}
 {% else %}

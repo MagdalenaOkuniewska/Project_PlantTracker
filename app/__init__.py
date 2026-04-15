@@ -1,6 +1,5 @@
 from flask import Flask
 from datetime import timedelta
-from hashlib import md5
 import os
 from flask_sqlalchemy import SQLAlchemy
 from flask_marshmallow import Marshmallow
@@ -15,9 +14,7 @@ login_manager = LoginManager()
 def create_app():
     app = Flask(__name__)
 
-    secret_key = "XYZ-adg246ABC"
-    encryptor = md5(secret_key.encode())
-    app.secret_key = encryptor.digest()
+    app.secret_key = os.environ.get('SECRET_KEY', 'dev-key-change-in-production')
 
     app.permanent_session_lifetime = timedelta(minutes=60)
 
