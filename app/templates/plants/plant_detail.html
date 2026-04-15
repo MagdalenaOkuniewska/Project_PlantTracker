@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}{{ plant.common_name }} - PlantTracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ plant.common_name }}</h1>
+    <a href="{{ url_for('main.my_plants') }}" class="btn btn-secondary btn-small">Back</a>
+</div>
+
+<div class="card">
+    <p class="latin" style="font-size: 1.1em; margin-bottom: 12px;">{{ plant.latin_name }}</p>
+    <p><strong>Light conditions:</strong>
+        {% for c in plant.conditions.split(',') %}
+            <span class="conditions">{{ c.strip() }} light</span>
+        {% endfor %}
+    </p>
+    <p style="margin-top: 8px;"><strong>Status:</strong>
+        {% if plant.already_owned %}
+            Owned
+        {% else %}
+            Wishlist
+        {% endif %}
+    </p>
+    <div style="margin-top: 12px;">
+        <strong>Watered:</strong>
+        {% if plant.waterings %}
+            {% for w in plant.waterings[:3] %}
+                <span class="conditions">{{ w.date.strftime('%d/%m/%Y') }}</span>
+            {% endfor %}
+        {% else %}
+            <span style="color: #8a8a8a;">No watering logged yet</span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Water plant -->
+<div class="card">
+    <h3 style="margin-bottom: 16px;">Log watering</h3>
+    <form method="POST" action="{{ url_for('main.water_plant', plant_id=plant.id) }}" style="flex-direction: row; align-items: flex-end; gap: 10px;">
+        <div class="form-group" style="flex: 1;">
+            <label for="water_date">Date (DD/MM/YYYY)</label>
+            <input type="date" id="water_date" name="water_date" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Log watering</button>
+    </form>
+</div>
+
+<!-- Edit form -->
+<div class="card">
+    <h3 style="margin-bottom: 16px;">Edit plant</h3>
+    <div>
+        <div class="form-group" style="margin-bottom: 12px;">
+            <label for="edit_common_name">Common name</label>
+            <input type="text" id="edit_common_name" value="{{ plant.common_name }}">
+        </div>
+        <div class="form-group" style="margin-bottom: 12px;">
+            <label for="edit_latin_name">Latin name</label>
+            <input type="text" id="edit_latin_name" value="{{ plant.latin_name }}">
+        </div>
+        <div class="form-group" style="margin-bottom: 12px;">
+            <label>Conditions</label>
+            <div class="checkbox-group">
+                <input type="checkbox" id="edit_cond_low" value="low" {% if 'low' in plant.conditions %}checked{% endif %}>
+                <label for="edit_cond_low">Low light</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="edit_cond_medium" value="medium" {% if 'medium' in plant.conditions %}checked{% endif %}>
+                <label for="edit_cond_medium">Medium light</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="edit_cond_high" value="high" {% if 'high' in plant.conditions %}checked{% endif %}>
+                <label for="edit_cond_high">High light</label>
+            </div>
+        </div>
+        <div class="form-group" style="margin-bottom: 12px;">
+            <label for="edit_status">Status</label>
+            <select id="edit_status">
+                <option value="true" {% if plant.already_owned %}selected{% endif %}>Owned</option>
+                <option value="false" {% if not plant.already_owned %}selected{% endif %}>Wishlist</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <button class="btn btn-primary" onclick="savePlant()">Save changes</button>
+            <button class="btn btn-danger" onclick="deletePlant()">Delete plant</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function getSelectedConditions() {
+    const conditions = [];
+    if (document.getElementById('edit_cond_low').checked) conditions.push('low');
+    if (document.getElementById('edit_cond_medium').checked) conditions.push('medium');
+    if (document.getElementById('edit_cond_high').checked) conditions.push('high');
+    return conditions.join(',');
+}
+
+function savePlant() {
+    fetch(`/plants/{{ plant.id }}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            common_name: document.getElementById('edit_common_name').value,
+            latin_name: document.getElementById('edit_latin_name').value,
+            conditions: getSelectedConditions(),
+            already_owned: document.getElementById('edit_status').value === 'true'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = '{{ url_for("main.my_plants") }}';
+        }
+    });
+}
+
+function deletePlant() {
+    if (confirm('Are you sure you want to delete this plant?')) {
+        fetch(`/plants/{{ plant.id }}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(() => {
+            window.location.href = '{{ url_for("main.my_plants") }}';
+        });
+    }
+}
+</script>
+{% endblock %}

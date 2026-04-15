@@ -1,8 +1,32 @@
 from flask import Blueprint
-from .views import PlantsView, SinglePlantView
+from .views import (MyPlantsView, SinglePlantView, AddPlantView,
+                    WishListView, AddWishlistView, AddBulkView,
+                    WaterPlantView, RegisterView, LoginView, LogoutView)
 
-'/plants'              # wszystkie rośliny + dodaj
-'/plants/my'
-'/plants/wishlist'           # moje rośliny
-'/plants/bulk-add'     # dodaj wiele
-'/plants/<int:id>'     # szczegóły
+main_blueprint = Blueprint('main', __name__)
+
+# Auth
+main_blueprint.add_url_rule('/register',
+    view_func=RegisterView.as_view('register'))
+main_blueprint.add_url_rule('/login',
+    view_func=LoginView.as_view('login'))
+main_blueprint.add_url_rule('/logout',
+    view_func=LogoutView.as_view('logout'))
+
+# Plants
+main_blueprint.add_url_rule('/plants/my',
+    view_func=MyPlantsView.as_view('my_plants'))
+main_blueprint.add_url_rule('/plants/add',
+    view_func=AddPlantView.as_view('add_plant'))
+main_blueprint.add_url_rule('/plants/bulk-add',
+    view_func=AddBulkView.as_view('bulk_add'))
+main_blueprint.add_url_rule('/plants/<int:plant_id>',
+    view_func=SinglePlantView.as_view('single_plant'))
+main_blueprint.add_url_rule('/plants/<int:plant_id>/water',
+    view_func=WaterPlantView.as_view('water_plant'), methods=['POST'])
+
+# Wishlist
+main_blueprint.add_url_rule('/wishlist',
+    view_func=WishListView.as_view('wishlist'))
+main_blueprint.add_url_rule('/wishlist/add',
+    view_func=AddWishlistView.as_view('add_wishlist'))

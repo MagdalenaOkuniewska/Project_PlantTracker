@@ -1,7 +1,8 @@
-from flask import render_template, redirect, url_for, Blueprint, request, session, flash, jsonify
+from flask import render_template, redirect, url_for, request, flash, jsonify
 from flask_login import login_user, logout_user, login_required, current_user
 from flask.views import MethodView
-from .models import Plant, PlantSchema, User
+from datetime import datetime
+from .models import Plant, PlantSchema, User, Watering
 from . import db
 
 plant_schema = PlantSchema()
@@ -78,11 +79,20 @@ class MyPlantsView(MethodView):
     
         return render_template('plants/my_plants.html', plants=my_plants, search_query=search_query)
 
-    def post(self):  # dodaj roślinę z profilu
+
+
+class AddPlantView(MethodView):
+    decorators = [login_required]
+
+    def get(self):
+        return render_template('plants/add_plant.html')
+
+    def post(self):
+        conditions = ','.join(request.form.getlist('conditions'))
         plant = Plant(
             common_name=request.form['common_name'],
             latin_name=request.form['latin_name'],
-            conditions=request.form['conditions'],
+            conditions=conditions,
             already_owned=request.form.get('already_owned') == 'on'
         )
         plant.user_id = current_user.id
@@ -187,11 +197,19 @@ class WishListView(MethodView):
                                plants=wishlist_plants,
                                search_query=search_query)
 
-    def post(self):  # dodaj do wishlisty (zawsze already_owned=False)
+
+class AddWishlistView(MethodView):
+    decorators = [login_required]
+
+    def get(self):
+        return render_template('plants/add_wishlist.html')
+
+    def post(self):
+        conditions = ','.join(request.form.getlist('conditions'))
         plant = Plant(
             common_name=request.form['common_name'],
             latin_name=request.form['latin_name'],
-            conditions=request.form['conditions'],
+            conditions=conditions,
             already_owned=False
         )
         plant.user_id = current_user.id
@@ -200,4 +218,24 @@ class WishListView(MethodView):
 
         flash('Added to wishlist!', 'success')
         return redirect(url_for('main.wishlist'))
+
+
+class WaterPlantView(MethodView):
+    decorators = [login_required]
+
+    def post(self, plant_id):
+        plant = Plant.query.get_or_404(plant_id)
+
+        if plant.user_id != current_user.id:
+            return jsonify({'error': 'Access denied'}), 403
+
+        date_str = request.form['water_date']
+        water_date = datetime.strptime(date_str, '%Y-%m-%d').date()
+
+        watering = Watering(plant_id=plant_id, date=water_date)
+        db.session.add(watering)
+        db.session.commit()
+
+        flash('Watering logged!', 'success')
+        return redirect(url_for('main.single_plant', plant_id=plant_id))
 

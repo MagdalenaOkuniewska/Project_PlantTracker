@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}My Plants - PlantTracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>My Plants</h1>
+    <a href="{{ url_for('main.add_plant') }}" class="btn btn-primary">Add plant</a>
+</div>
+
+<!-- Search -->
+<form method="GET" class="search-bar">
+    <input type="text" name="search" placeholder="Search by name..." value="{{ search_query }}">
+    <button type="submit" class="btn btn-secondary">Search</button>
+</form>
+
+<!-- Plant list -->
+{% if plants %}
+    {% for plant in plants %}
+    <div class="card">
+        <h3>{{ plant.common_name }}</h3>
+        <span class="latin">{{ plant.latin_name }}</span>
+        <div>
+            <strong style="font-size: 0.85em; color: #5a7247;">Light conditions:</strong>
+            {% for c in plant.conditions.split(',') %}
+                <span class="conditions">{{ c.strip() }} light</span>
+            {% endfor %}
+        </div>
+        <div style="margin-top: 6px;">
+            <strong style="font-size: 0.85em; color: #5a7247;">Last watered:</strong>
+            {% if plant.waterings %}
+                <span style="font-size: 0.85em;">{{ plant.waterings[0].date.strftime('%d/%m/%Y') }}</span>
+            {% else %}
+                <span style="font-size: 0.85em; color: #8a8a8a;">never</span>
+            {% endif %}
+        </div>
+        <div class="actions">
+            <a href="{{ url_for('main.single_plant', plant_id=plant.id) }}" class="btn btn-secondary btn-small">Details</a>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <p>No plants yet. Add your first one!</p>
+    </div>
+{% endif %}
+{% endblock %}

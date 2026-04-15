@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PlantTracker{% endblock %}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f8f9f5;
+            color: #2c2c2c;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+        nav {
+            background-color: #9caf88;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        nav .logo {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        nav .nav-links {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        nav .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.95em;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+
+        nav .nav-links a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        nav .nav-links a.active {
+            background-color: rgba(255, 255, 255, 0.25);
+        }
+
+        /* MAIN */
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 24px;
+        }
+
+        h1 {
+            color: #5a7247;
+            font-size: 1.8em;
+            margin-bottom: 24px;
+            font-weight: 600;
+        }
+
+        /* FLASH MESSAGES */
+        .flash {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+        }
+
+        .flash.success {
+            background-color: #d4e2c6;
+            color: #3d5a2a;
+            border: 1px solid #b2c9a0;
+        }
+
+        .flash.error {
+            background-color: #f5d5d5;
+            color: #8b2c2c;
+            border: 1px solid #e8b4b4;
+        }
+
+        /* FORMS */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        label {
+            font-weight: 500;
+            font-size: 0.9em;
+            color: #5a7247;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        select {
+            padding: 10px 14px;
+            border: 1.5px solid #c8d5bc;
+            border-radius: 8px;
+            font-size: 0.95em;
+            background: #fff;
+            transition: border-color 0.2s;
+            width: 100%;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #9caf88;
+            box-shadow: 0 0 0 3px rgba(156, 175, 136, 0.2);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #9caf88;
+        }
+
+        button, .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.2s;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: #9caf88;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background-color: #8a9e76;
+        }
+
+        .btn-danger {
+            background-color: #d98a8a;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background-color: #c47272;
+        }
+
+        .btn-secondary {
+            background-color: #e8ede3;
+            color: #5a7247;
+        }
+
+        .btn-secondary:hover {
+            background-color: #d4e2c6;
+        }
+
+        .btn-small {
+            padding: 6px 14px;
+            font-size: 0.85em;
+        }
+
+        /* CARDS */
+        .card {
+            background: #fff;
+            border: 1px solid #dde5d5;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            transition: box-shadow 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .card h3 {
+            color: #5a7247;
+            margin-bottom: 4px;
+        }
+
+        .card .latin {
+            color: #8a8a8a;
+            font-style: italic;
+            font-size: 0.9em;
+        }
+
+        .card .conditions {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            background-color: #e8ede3;
+            color: #5a7247;
+        }
+
+        .card .actions {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+        }
+
+        /* SEARCH */
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .search-bar input {
+            flex: 1;
+        }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #8a8a8a;
+        }
+
+        .empty-state p {
+            font-size: 1.1em;
+            margin-bottom: 16px;
+        }
+
+        /* AUTH FORMS */
+        .auth-container {
+            max-width: 420px;
+            margin: 80px auto;
+            padding: 0 24px;
+        }
+
+        .auth-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            border: 1px solid #dde5d5;
+        }
+
+        .auth-card h1 {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #8a8a8a;
+        }
+
+        .auth-footer a {
+            color: #9caf88;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* FORM GROUP */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* TOP BAR */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <nav>
+        <a href="{{ url_for('main.my_plants') }}" class="logo">PlantTracker</a>
+        <div class="nav-links">
+            <a href="{{ url_for('main.my_plants') }}">My Plants</a>
+            <a href="{{ url_for('main.wishlist') }}">Wishlist</a>
+            <a href="{{ url_for('main.logout') }}">Logout</a>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="{% block container_class %}container{% endblock %}">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

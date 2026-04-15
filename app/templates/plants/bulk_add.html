@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Bulk Add - PlantTracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Bulk Add Plants</h1>
+    <a href="{{ url_for('main.my_plants') }}" class="btn btn-secondary btn-small">Back</a>
+</div>
+
+<div class="card">
+    <p style="margin-bottom: 16px; color: #8a8a8a;">Add multiple plants at once using JSON format.</p>
+    <div class="form-group" style="margin-bottom: 16px;">
+        <label for="json_input">Plants data (JSON)</label>
+        <textarea id="json_input" rows="10" style="
+            width: 100%;
+            padding: 12px;
+            border: 1.5px solid #c8d5bc;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.9em;
+            resize: vertical;
+        ">[
+    {
+        "common_name": "Monstera",
+        "latin_name": "Monstera deliciosa",
+        "conditions": "medium",
+        "already_owned": true
+    }
+]</textarea>
+    </div>
+    <button class="btn btn-primary" onclick="bulkAdd()">Add all plants</button>
+    <div id="result" style="margin-top: 16px;"></div>
+</div>
+
+<script>
+function bulkAdd() {
+    const input = document.getElementById('json_input').value;
+    const resultDiv = document.getElementById('result');
+
+    try {
+        const data = JSON.parse(input);
+
+        fetch('{{ url_for("main.bulk_add") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                resultDiv.innerHTML = `<div class="flash success">Added ${data.count} plants: ${data.added.join(', ')}</div>`;
+            } else {
+                resultDiv.innerHTML = `<div class="flash error">${data.error}</div>`;
+            }
+        });
+    } catch (e) {
+        resultDiv.innerHTML = '<div class="flash error">Invalid JSON format</div>';
+    }
+}
+</script>
+{% endblock %}

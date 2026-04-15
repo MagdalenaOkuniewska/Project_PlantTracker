@@ -6,7 +6,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 
 
-class User(db.Model):
+class User(UserMixin, db.Model):
     __tablename__ = 'users'
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
@@ -28,9 +28,11 @@ class Plant(db.Model):
     common_name = db.Column(db.String(80), nullable=False)
     latin_name = db.Column(db.String(80), nullable=False)
     conditions = db.Column(db.String(80), nullable=False)
-    already_owned = db.Column(db.Boolean, default = False)
+    already_owned = db.Column(db.Boolean, default=False)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     image_path = db.Column(db.String(255))
+    waterings = db.relationship('Watering', backref='plant',
+                                order_by='Watering.date.desc()', lazy=True)
 
     def __init__(self, common_name, latin_name, conditions, already_owned=False):
         self.common_name = common_name
@@ -48,6 +50,13 @@ class Plant(db.Model):
         )
     
     
+class Watering(db.Model):
+    __tablename__ = 'waterings'
+    id = db.Column(db.Integer, primary_key=True)
+    plant_id = db.Column(db.Integer, db.ForeignKey('plants.id'), nullable=False)
+    date = db.Column(db.Date, nullable=False)
+
+
 class PlantSchema(ma.Schema):
     id = fields.Integer(dump_only=True) 
     common_name = fields.String(required=True)

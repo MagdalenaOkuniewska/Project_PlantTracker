@@ -38,7 +38,7 @@ def create_app():
     
     login_manager.login_view = 'main.login'
 
-    # from .main_api import auth_blueprint
-    # app.register_blueprint(auth_blueprint)
+    from .main_api import main_blueprint
+    app.register_blueprint(main_blueprint)
 
     return app

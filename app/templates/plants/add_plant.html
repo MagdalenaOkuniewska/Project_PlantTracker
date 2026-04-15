@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Add Plant - PlantTracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Add new plant</h1>
+    <a href="{{ url_for('main.my_plants') }}" class="btn btn-secondary btn-small">Back</a>
+</div>
+
+<div class="card">
+    <form method="POST">
+        <div class="form-group">
+            <label for="common_name">Common name</label>
+            <input type="text" id="common_name" name="common_name" required>
+        </div>
+        <div class="form-group">
+            <label for="latin_name">Latin name</label>
+            <input type="text" id="latin_name" name="latin_name" required>
+        </div>
+        <div class="form-group">
+            <label>Conditions</label>
+            <div class="checkbox-group">
+                <input type="checkbox" id="cond_low" name="conditions" value="low">
+                <label for="cond_low">Low light</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="cond_medium" name="conditions" value="medium">
+                <label for="cond_medium">Medium light</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="cond_high" name="conditions" value="high">
+                <label for="cond_high">High light</label>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="already_owned">Status</label>
+            <select id="already_owned" name="already_owned">
+                <option value="on">I already own this plant</option>
+                <option value="">Add to wishlist</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Add plant</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Wishlist - PlantTracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Wishlist</h1>
+    <a href="{{ url_for('main.add_wishlist') }}" class="btn btn-primary">Add to wishlist</a>
+</div>
+
+<!-- Search -->
+<form method="GET" class="search-bar">
+    <input type="text" name="search" placeholder="Search wishlist..." value="{{ search_query }}">
+    <button type="submit" class="btn btn-secondary">Search</button>
+</form>
+
+<!-- Wishlist -->
+{% if plants %}
+    {% for plant in plants %}
+    <div class="card">
+        <h3>{{ plant.common_name }}</h3>
+        <span class="latin">{{ plant.latin_name }}</span>
+        <div>
+            <strong style="font-size: 0.85em; color: #5a7247;">Light conditions:</strong>
+            {% for c in plant.conditions.split(',') %}
+                <span class="conditions">{{ c.strip() }} light</span>
+            {% endfor %}
+        </div>
+        <div class="actions">
+            <a href="{{ url_for('main.single_plant', plant_id=plant.id) }}" class="btn btn-secondary btn-small">Details</a>
+            <button class="btn btn-primary btn-small" onclick="markAsBought({{ plant.id }})">Bought it!</button>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <p>Your wishlist is empty. Add plants you'd love to have!</p>
+    </div>
+{% endif %}
+
+<script>
+function markAsBought(plantId) {
+    fetch(`/plants/${plantId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ already_owned: true })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    });
+}
+</script>
+{% endblock %}
