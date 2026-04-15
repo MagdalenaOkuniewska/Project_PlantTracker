@@ -57,34 +57,6 @@ class LogoutView(MethodView):
         return redirect(url_for('main.login'))
 
 
-class PlantsView(MethodView):
-    def get(self): #see all
-        plants = Plant.query.all()
-        
-        return render_template('plants/plants_list.html', plants=plants)
-    
-    def post(self): #add one
-        try:
-            data = {
-                'common_name': request.form['common_name'],
-                'latin_name': request.form['latin_name'],
-                'conditions': request.form['conditions'],
-                'already_owned': request.form.get('already_owned') == 'on'  # checkbox
-            }
-
-            plant = Plant.create_from_json(data)
-
-            db.session.add(plant)
-            db.session.commit()
-
-            flash('Plant added!', 'success')
-            return redirect(url_for('main.plants'))
-        
-        except Exception as e:
-            flash(f'Error {str(e)}', 'error')
-            return redirect(url_for('main.plants'))
-
-
 class MyPlantsView(MethodView):
     decorators = [login_required] 
 
@@ -106,30 +78,66 @@ class MyPlantsView(MethodView):
     
         return render_template('plants/my_plants.html', plants=my_plants, search_query=search_query)
 
-class AddBulkView(MethodView):
-    def post(self): #zapisz wiele
-        pass
+    def post(self):  # dodaj roślinę z profilu
+        plant = Plant(
+            common_name=request.form['common_name'],
+            latin_name=request.form['latin_name'],
+            conditions=request.form['conditions'],
+            already_owned=request.form.get('already_owned') == 'on'
+        )
+        plant.user_id = current_user.id
+        db.session.add(plant)
+        db.session.commit()
 
-    def get(self): #formularz
-        pass
+        flash('Plant added!', 'success')
+        if plant.already_owned:
+            return redirect(url_for('main.my_plants'))
+        else:
+            return redirect(url_for('main.wishlist'))
+
+
+class AddBulkView(MethodView):
+    decorators = [login_required]
+
+    def get(self):  # formularz
+        return render_template('plants/bulk_add.html')
+
+    def post(self):
+        plants_data = request.get_json()
+
+        if not plants_data or not isinstance(plants_data,list):
+            return jsonify({'error': 'Expected a list of plants'}), 400
+        
+        added = []
+        for single_plant in plants_data:
+            plant = Plant(common_name=single_plant['common_name'],latin_name=single_plant['latin_name'],
+                conditions=single_plant['conditions'],
+                already_owned=single_plant.get('already_owned', False))
+            
+            plant.user_id = current_user.id
+            db.session.add(plant)
+            added.append(single_plant['common_name'])
+
+        db.session.commit()
+
+        return jsonify({'success': True, 'added': added, 'count': len(added)}), 201
+
 
 
 class SinglePlantView(MethodView):
     decorators = [login_required]
 
-    def get(self, plant_id): #plant details
-            plant = Plant.query.get_or_404(plant_id)
+    def get(self, plant_id):  # plant details
+        plant = Plant.query.get_or_404(plant_id)
 
-            if plant.user_id != current_user.id:
-                flash('Access denied', 'error')
-                return redirect(url_for('main.my_plants'))
-            
-            return render_template('plants/plant_detail.html', plant=plant)
+        if plant.user_id != current_user.id:
+            flash('Access denied', 'error')
+            return redirect(url_for('main.my_plants'))
+
+        return render_template('plants/plant_detail.html', plant=plant)
 
 
-    def put(self, plant_id):    # edycja (zmiana conditions, zaznaczenie "kupiona")
-        #"kupiona": PUT: zmień already_owned z False → True
-        #Automatycznie przenieś z wishlisty do "my plants"
+    def put(self, plant_id): #edit plant
         plant = Plant.query.get_or_404(plant_id)
 
         if plant.user_id != current_user.id:
@@ -137,13 +145,59 @@ class SinglePlantView(MethodView):
 
         data = request.get_json()
 
-        
+        allowed_fields = ['already_owned', 'common_name', 'latin_name', 'conditions']
+
+        for field in allowed_fields:
+            if field in data:
+                setattr(plant, field, data[field])
+            
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'Plant updated!'}), 200
+
 
     def delete(self, plant_id):
-        pass
+        plant = Plant.query.get_or_404(plant_id)
+
+        if plant.user_id != current_user.id:
+            return jsonify({'error': 'Access denied'}), 403
+
+        db.session.delete(plant)
+        db.session.commit()
+
+        flash('Plant deleted!', 'success')
+        return redirect(url_for('main.my_plants'))
 
 class WishListView(MethodView):
-        def get(self):
-         pass
-        #Wishlist = rośliny gdzie already_owned = False
-        #My Plants = rośliny gdzie already_owned = True
+    decorators = [login_required]
+
+    def get(self):
+        search_query = request.args.get('search', '').strip()
+
+        query = Plant.query.filter_by(already_owned=False, user_id=current_user.id)
+
+        if search_query:
+            query = query.filter(db.or_(
+                Plant.common_name.ilike(f'%{search_query}%'),
+                Plant.latin_name.ilike(f'%{search_query}%')
+            ))
+
+        wishlist_plants = query.all()
+
+        return render_template('plants/wishlist.html',
+                               plants=wishlist_plants,
+                               search_query=search_query)
+
+    def post(self):  # dodaj do wishlisty (zawsze already_owned=False)
+        plant = Plant(
+            common_name=request.form['common_name'],
+            latin_name=request.form['latin_name'],
+            conditions=request.form['conditions'],
+            already_owned=False
+        )
+        plant.user_id = current_user.id
+        db.session.add(plant)
+        db.session.commit()
+
+        flash('Added to wishlist!', 'success')
+        return redirect(url_for('main.wishlist'))
+
