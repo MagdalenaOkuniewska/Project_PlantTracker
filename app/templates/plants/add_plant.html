@@ -9,7 +9,7 @@
 </div>
 
 <div class="card">
-    <form method="POST">
+    <form method="POST" enctype="multipart/form-data">
         <div class="form-group">
             <label for="common_name">Common name</label>
             <input type="text" id="common_name" name="common_name" required>
@@ -39,6 +39,10 @@
                 <option value="on">I already own this plant</option>
                 <option value="">Add to wishlist</option>
             </select>
+        </div>
+        <div class="form-group">
+            <label for="image">Photo (optional)</label>
+            <input type="file" id="image" name="image" accept="image/png, image/jpeg, image/webp">
         </div>
         <button type="submit" class="btn btn-primary">Add plant</button>
     </form>

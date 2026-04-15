@@ -1,9 +1,16 @@
-from flask import render_template, redirect, url_for, request, flash, jsonify
+from flask import render_template, redirect, url_for, request, flash, jsonify, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from flask.views import MethodView
 from datetime import datetime
+from werkzeug.utils import secure_filename
+import os
 from .models import Plant, PlantSchema, User, Watering
 from . import db
+
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp'}
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 plant_schema = PlantSchema()
 plants_schema = PlantSchema(many=True)
@@ -96,6 +103,15 @@ class AddPlantView(MethodView):
             already_owned=request.form.get('already_owned') == 'on'
         )
         plant.user_id = current_user.id
+
+        file = request.files.get('image')
+        if file and file.filename and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
+            timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+            filename = f"{timestamp}_{filename}"
+            file.save(os.path.join(current_app.config['UPLOAD_FOLDER'], filename))
+            plant.image_path = filename
+
         db.session.add(plant)
         db.session.commit()
 
@@ -147,7 +163,36 @@ class SinglePlantView(MethodView):
         return render_template('plants/plant_detail.html', plant=plant)
 
 
-    def put(self, plant_id): #edit plant
+class EditPlantView(MethodView):
+    decorators = [login_required]
+
+    def post(self, plant_id):
+        plant = Plant.query.get_or_404(plant_id)
+
+        if plant.user_id != current_user.id:
+            flash('Access denied', 'error')
+            return redirect(url_for('main.my_plants'))
+
+        plant.common_name = request.form['common_name']
+        plant.latin_name = request.form['latin_name']
+        plant.conditions = ','.join(request.form.getlist('conditions'))
+        plant.already_owned = request.form.get('already_owned') == 'on'
+
+        file = request.files.get('image')
+        if file and file.filename and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
+            timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+            filename = f"{timestamp}_{filename}"
+            file.save(os.path.join(current_app.config['UPLOAD_FOLDER'], filename))
+            plant.image_path = filename
+
+        db.session.commit()
+
+        flash('Plant updated!', 'success')
+        return redirect(url_for('main.my_plants'))
+
+
+    def put(self, plant_id): #edit plant (API/JSON)
         plant = Plant.query.get_or_404(plant_id)
 
         if plant.user_id != current_user.id:
@@ -213,6 +258,15 @@ class AddWishlistView(MethodView):
             already_owned=False
         )
         plant.user_id = current_user.id
+
+        file = request.files.get('image')
+        if file and file.filename and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
+            timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+            filename = f"{timestamp}_{filename}"
+            file.save(os.path.join(current_app.config['UPLOAD_FOLDER'], filename))
+            plant.image_path = filename
+
         db.session.add(plant)
         db.session.commit()
 

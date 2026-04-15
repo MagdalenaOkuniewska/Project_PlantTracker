@@ -1,5 +1,5 @@
 from flask import Blueprint
-from .views import (MyPlantsView, SinglePlantView, AddPlantView,
+from .views import (MyPlantsView, SinglePlantView, AddPlantView, EditPlantView,
                     WishListView, AddWishlistView, AddBulkView,
                     WaterPlantView, RegisterView, LoginView, LogoutView)
 
@@ -22,6 +22,8 @@ main_blueprint.add_url_rule('/plants/bulk-add',
     view_func=AddBulkView.as_view('bulk_add'))
 main_blueprint.add_url_rule('/plants/<int:plant_id>',
     view_func=SinglePlantView.as_view('single_plant'))
+main_blueprint.add_url_rule('/plants/<int:plant_id>/edit',
+    view_func=EditPlantView.as_view('edit_plant'), methods=['POST'])
 main_blueprint.add_url_rule('/plants/<int:plant_id>/water',
     view_func=WaterPlantView.as_view('water_plant'), methods=['POST'])
 
