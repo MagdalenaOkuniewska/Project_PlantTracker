@@ -162,6 +162,18 @@ class SinglePlantView(MethodView):
 
         return render_template('plants/plant_detail.html', plant=plant)
 
+    def delete(self, plant_id):
+        plant = Plant.query.get_or_404(plant_id)
+
+        if plant.user_id != current_user.id:
+            return jsonify({'error': 'Access denied'}), 403
+
+        db.session.delete(plant)
+        db.session.commit()
+
+        flash('Plant deleted!', 'success')
+        return redirect(url_for('main.my_plants'))
+
 
 class EditPlantView(MethodView):
     decorators = [login_required]
@@ -209,18 +221,6 @@ class EditPlantView(MethodView):
         db.session.commit()
         return jsonify({'success': True, 'message': 'Plant updated!'}), 200
 
-
-    def delete(self, plant_id):
-        plant = Plant.query.get_or_404(plant_id)
-
-        if plant.user_id != current_user.id:
-            return jsonify({'error': 'Access denied'}), 403
-
-        db.session.delete(plant)
-        db.session.commit()
-
-        flash('Plant deleted!', 'success')
-        return redirect(url_for('main.my_plants'))
 
 class WishListView(MethodView):
     decorators = [login_required]
