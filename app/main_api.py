@@ -21,9 +21,9 @@ main_blueprint.add_url_rule('/plants/add',
 main_blueprint.add_url_rule('/plants/bulk-add',
     view_func=AddBulkView.as_view('bulk_add'))
 main_blueprint.add_url_rule('/plants/<int:plant_id>',
-    view_func=SinglePlantView.as_view('single_plant'))
+    view_func=SinglePlantView.as_view('single_plant'),methods=['GET', 'DELETE'])
 main_blueprint.add_url_rule('/plants/<int:plant_id>/edit',
-    view_func=EditPlantView.as_view('edit_plant'), methods=['POST'])
+    view_func=EditPlantView.as_view('edit_plant'), methods=['POST', 'PU'])
 main_blueprint.add_url_rule('/plants/<int:plant_id>/water',
     view_func=WaterPlantView.as_view('water_plant'), methods=['POST'])
 
