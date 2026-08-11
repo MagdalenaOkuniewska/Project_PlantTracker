@@ -1,9 +1,16 @@
+from flask import Blueprint, redirect, url_for
 from flask import Blueprint
 from .views import (MyPlantsView, SinglePlantView, AddPlantView, EditPlantView,
                     WishListView, AddWishlistView, AddBulkView,
                     WaterPlantView, RegisterView, LoginView, LogoutView)
 
 main_blueprint = Blueprint('main', __name__)
+
+
+@main_blueprint.route('/')
+def index():
+    return redirect(url_for('main.my_plants'))
+
 
 # Auth
 main_blueprint.add_url_rule('/register',

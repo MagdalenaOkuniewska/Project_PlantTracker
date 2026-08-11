@@ -1,10 +1,13 @@
 from flask import Flask
 from datetime import timedelta
 import os
+from dotenv import load_dotenv
 from flask_sqlalchemy import SQLAlchemy
 from flask_marshmallow import Marshmallow
 from flask_migrate import Migrate
 from flask_login import LoginManager
+
+load_dotenv()
 
 db = SQLAlchemy()
 ma = Marshmallow()
@@ -14,7 +17,9 @@ login_manager = LoginManager()
 def create_app():
     app = Flask(__name__)
 
-    app.secret_key = os.environ.get('SECRET_KEY', 'dev-key-change-in-production')
+    app.secret_key = os.environ.get('SECRET_KEY')
+    if not app.secret_key:
+        raise RuntimeError('SECRET_KEY environment variable is not set')
 
     app.permanent_session_lifetime = timedelta(minutes=60)
 

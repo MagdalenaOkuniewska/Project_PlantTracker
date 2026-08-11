@@ -24,6 +24,18 @@ class RegisterView(MethodView):
         email = request.form['email']
         password = request.form['password']
 
+        if not username or not email or not password:
+            flash('All fields are required', 'error')
+            return redirect(url_for('main.register'))
+
+        if len(username) < 3:
+            flash('Username must be at least 3 characters long', 'error')
+            return redirect(url_for('main.register'))
+
+        if len(password) < 8:
+            flash('Password must be at least 8 characters long', 'error')
+            return redirect(url_for('main.register'))
+
         if User.query.filter_by(email=email).first():
             flash('Email already registered', 'error')
             return redirect(url_for('main.register'))
