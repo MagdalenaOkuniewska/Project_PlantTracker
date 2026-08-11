@@ -24,7 +24,7 @@ def create_app():
     app.config['UPLOAD_FOLDER'] = os.path.join(app.static_folder or '', 'uploads')
     app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024  # max 5MB
 
-    app.debug = True
+    app.debug = os.environ.get('FLASK_DEBUG') == '1'
 
     db.init_app(app)
     ma.init_app(app)

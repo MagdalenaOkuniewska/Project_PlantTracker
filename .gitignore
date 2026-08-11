@@ -13,12 +13,6 @@ venv/
 ENV/
 env/
 
-# Django
-*.log
-db.sqlite3
-db.sqlite3-journal
-/staticfiles/
-/media/
 
 # IDE
 .idea/
@@ -33,6 +27,11 @@ Thumbs.db
 
 # Environment variables
 .env
+
+#db
+instance/
+app/static/uploads/*
+!app/static/uploads/.gitkeep
 
 # Claude notes (not for repository)
 claude.md
